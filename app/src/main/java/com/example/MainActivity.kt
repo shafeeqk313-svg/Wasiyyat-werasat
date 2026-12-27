@@ -255,7 +255,10 @@ fun WirasatApp(
                     onUpdateHuqooqAllah = viewModel::updateHuqooqAllah,
                     onUpsertMirathDebt = viewModel::upsertMirathDebt,
                     onDeleteMirathDebt = viewModel::deleteMirathDebt,
-                    onUpdateHeirs = viewModel::updateHeirsInput
+                    onUpsertMirathWill = viewModel::upsertMirathWill,
+                    onDeleteMirathWill = viewModel::deleteMirathWill,
+                    onUpdateHeirs = viewModel::updateHeirsInput,
+                    onOpenPdfReport = { viewModel.navigateTo(AppScreen.PDF_REPORT) }
                 )
                 AppScreen.PDF_REPORT -> PdfScreen(
                     uiState = uiState,

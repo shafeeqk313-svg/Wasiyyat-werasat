@@ -317,6 +317,22 @@ class WirasatViewModel(application: Application) : AndroidViewModel(application)
         applyMirathData(current.copy(debts = current.debts.filterNot { it.id == id }))
     }
 
+    fun upsertMirathWill(item: WillItem) {
+        val current = _uiState.value.data
+        val exists = current.wills.any { it.id == item.id }
+        val updatedList = if (exists) {
+            current.wills.map { if (it.id == item.id) item else it }
+        } else {
+            listOf(item) + current.wills
+        }
+        applyMirathData(current.copy(wills = updatedList))
+    }
+
+    fun deleteMirathWill(id: String) {
+        val current = _uiState.value.data
+        applyMirathData(current.copy(wills = current.wills.filterNot { it.id == id }))
+    }
+
     fun updateHeirsInput(heirsInput: HeirsInput) {
         applyMirathData(_uiState.value.data.copy(heirsInput = heirsInput))
     }
