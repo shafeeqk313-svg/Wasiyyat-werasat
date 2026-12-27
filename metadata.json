@@ -1,0 +1,6 @@
+{
+  "name": "وصیت و وراثت",
+  "description": "مکمل آف لائن اسلامی وصیت، امانت، قرض اور حنفی فقہ کے مطابق وراثت تقسیم کیلکولیٹر اور PDF جنریٹر",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

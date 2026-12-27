@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">وصیت و وراثت</string>
+    <string name="app_subtitle">شرعی ترکہ اور تقسیمِ میراث کا مکمل آف لائن نظام</string>
+    <string name="offline_badge">مکمل آف لائن اور محفوظ</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">ہوم</string>
+    <string name="nav_assets">اثاثے</string>
+    <string name="nav_debts">قرضے</string>
+    <string name="nav_will">وصیت</string>
+    <string name="nav_heirs">ورثاء</string>
+    <string name="nav_pdf">پی ڈی ایف</string>
+
+    <!-- Disclaimer -->
+    <string name="sharia_disclaimer">یہ حساب ابتدائی رہنمائی کے لیے ہے، پیچیدہ صورتوں میں مستند دارالافتاء سے تصدیق ضرور کروائیں۔</string>
+
+    <!-- Common -->
+    <string name="currency_pkr">روپے</string>
+    <string name="save">محفوظ کریں</string>
+    <string name="cancel">منسوخ</string>
+    <string name="add">شامل کریں</string>
+    <string name="edit">ترمیم</string>
+    <string name="delete">حذف کریں</string>
+    <string name="close">بند کریں</string>
+    <string name="share_pdf">شیئر کریں</string>
+    <string name="save_pdf">PDF محفوظ کریں</string>
+    <string name="generate_pdf">وصیت نامہ PDF تیار کریں</string>
+    <string name="view_pdf">PDF دیکھیں</string>
+    <string name="back">واپس</string>
+    <string name="amanat_label">امانت</string>
+    <string name="optional_label">اختیاری</string>
+    <string name="total_label">کل رقم</string>
+    <string name="error_invalid_amount">براہ کرم درست رقم درج کریں</string>
+    <string name="error_required_field">یہ خانہ پُر کرنا ضروری ہے</string>
+    <string name="warning_will_exceeded">تنبیہ: شرعی حکم کے مطابق وصیت واجب الادا قرضے نکالنے کے بعد باقی ماندہ ترکہ کے ایک تہائی (33.33%) سے زیادہ نہیں ہو سکتی۔</string>
+</resources>
