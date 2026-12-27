@@ -15,7 +15,7 @@ on:
         required: false
         default: true
       version_code:
-        description: "Optional custom versionCode (leave empty for automatic increment)"
+        description: "Optional custom versionCode (leave empty for automatic monotonic increment)"
         type: string
         required: false
         default: ""
@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Inspect repository files
         run: |
@@ -98,9 +100,10 @@ jobs:
           if [ -n "$INPUT_VERSION_CODE" ] && printf '%s' "$INPUT_VERSION_CODE" | grep -Eq '^[0-9]+$'; then
             APP_VERSION_CODE="$INPUT_VERSION_CODE"
           else
-            # Starts at 2 on first GitHub build (always newer than base versionCode=1)
-            # and strictly increases on every subsequent build for in-place updates.
-            APP_VERSION_CODE=$((1 + RUN_NUMBER))
+            # Strictly monotonic UTC time-based integer (valid until year ~2650).
+            # Always increases across commits, re-runs, branches, and even fresh repos,
+            # preventing downgrade "App not installed" errors.
+            APP_VERSION_CODE=$(( ( $(date -u +%s) - 1700000000 ) / 10 ))
           fi
 
           if printf '%s' "$REF" | grep -q '^refs/tags/v'; then
@@ -115,20 +118,25 @@ jobs:
           echo "APP_VERSION_NAME=$APP_VERSION_NAME" >> "$GITHUB_ENV"
           echo "Building versionCode=$APP_VERSION_CODE, versionName=$APP_VERSION_NAME"
 
-      - name: Prepare environment and permanent signing keystore
+      - name: Prepare environment and PERMANENT signing keystore
         id: keystore
         env:
           SECRET_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
           fi
 
+          # CRITICAL FOR IN-PLACE UPDATES:
+          # Every build MUST be signed with the EXACT same keystore.
           # Priority:
-          # 1) GitHub Secret ANDROID_KEYSTORE_BASE64 (permanent)
-          # 2) Repository file debug.keystore.base64 (permanent, matches AI Studio)
+          # 1) GitHub Secret ANDROID_KEYSTORE_BASE64 (permanent forever)
+          # 2) Repository file debug.keystore.base64 (permanent forever, matches AI Studio)
           # 3) Existing debug.keystore file
-          # 4) Fallback keytool generation (warns clearly so build still produces an APK)
+          # 4) Create ONCE and commit debug.keystore.base64 back to the repo with [skip ci]
+          #    so future builds NEVER use a random new key!
           if [ -n "$SECRET_KEYSTORE_B64" ]; then
             echo "Restoring permanent signing keystore from ANDROID_KEYSTORE_BASE64 secret..."
             printf '%s' "$SECRET_KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > debug.keystore
@@ -141,7 +149,7 @@ jobs:
             echo "Using existing debug.keystore file..."
             echo "mode=existing-file" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::debug.keystore.base64 was not found in this repo and ANDROID_KEYSTORE_BASE64 secret is not set. Generating a temporary debug keystore so this APK builds. For seamless future updates without uninstalling, add ANDROID_KEYSTORE_BASE64 to GitHub repository secrets."
+            echo "No permanent keystore found yet. Creating ONE permanent debug keystore and saving it to debug.keystore.base64..."
             keytool -genkeypair -v \
               -keystore debug.keystore \
               -storepass android \
@@ -151,7 +159,23 @@ jobs:
               -keysize 2048 \
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
-            echo "mode=temporary-fallback" >> "$GITHUB_OUTPUT"
+            base64 -w 0 debug.keystore > debug.keystore.base64
+
+            if printf '%s' "$REF" | grep -q '^refs/heads/'; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add -f debug.keystore.base64
+              if git commit -m "chore(ci): save permanent debug signing key [skip ci]" && git push origin "HEAD:${REF_NAME}"; then
+                echo "Saved permanent debug.keystore.base64 to branch ${REF_NAME}."
+                echo "mode=permanent-auto-saved" >> "$GITHUB_OUTPUT"
+              else
+                echo "::error::Could not save permanent debug.keystore.base64 back to the repository. Please add your keystore as GitHub Secret ANDROID_KEYSTORE_BASE64 so future APK updates do not break."
+                exit 1
+              fi
+            else
+              echo "::error::Permanent keystore missing on non-branch ref. Commit debug.keystore.base64 or set ANDROID_KEYSTORE_BASE64 secret so updates work without uninstalling."
+              exit 1
+            fi
           fi
 
           if [ ! -f gradlew ]; then
@@ -178,11 +202,12 @@ jobs:
           fi
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
           {
-            echo "### Build Summary"
+            echo "### Build Summary (Permanent In-Place Update)"
             echo "- **Package ID:** \`com.aistudio.wirasat.kmpzrq\`"
             echo "- **Version:** \`${APP_VERSION_NAME}\` (versionCode: \`${APP_VERSION_CODE}\`)"
             echo "- **Keystore Mode:** \`${{ steps.keystore.outputs.mode }}\`"
             echo "- **Signing Key SHA-256:** \`${SHA256}\`"
+            echo "- **Important:** Keep comparing the SHA-256 above — identical SHA-256 means Android updates right over the old app without uninstalling!"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK as GitHub Actions Artifact
@@ -201,17 +226,17 @@ jobs:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
           name: ${{ startsWith(github.ref, 'refs/tags/v') && format('وصیت و وراثت {0}', github.ref_name) || format('وصیت و وراثت v{0} — تازہ APK', steps.version.outputs.name) }}
           body: |
-            یہ **وصیت و وراثت** (Wasiyyat & Wirasat) کی انسٹال ہونے والی Android APK فائل ہے۔
+            یہ **وصیت و وراثت** (Wasiyyat & Wirasat) کی مستقل قابلِ اپڈیٹ Android APK فائل ہے۔
 
             - **ورژن:** `${{ steps.version.outputs.name }}` (versionCode: `${{ steps.version.outputs.code }}`)
             - **Package ID:** `com.aistudio.wirasat.kmpzrq`
             - **Keystore Mode:** `${{ steps.keystore.outputs.mode }}`
             - **سائننگ کی (SHA-256):** `${{ steps.verify.outputs.sha256 }}`
 
-            ### انسٹال / اپڈیٹ کرنے کا طریقہ
+            ### اپڈیٹ کرنے کا طریقہ
             1. نیچے **Assets** میں سے `Wasiyyat-Wirasat.apk` ڈاؤن لوڈ کریں۔
-            2. فائل کھول کر **Install / Update** دبا دیں۔
-            3. اگر `Keystore Mode` مستقل (`permanent-repo` یا `permanent-secret`) ہے تو پرانی ایپ ان انسٹال کیے بغیر اپڈیٹ ہو جائے گی اور ڈیٹا محفوظ رہے گا۔
+            2. اگر موجودہ موبائل والی ایپ کسی پرانی عارضی کی سے انسٹال تھی تو صرف **ایک مرتبہ** پرانی ایپ ہٹا کر یہ نئی انسٹال کر لیں۔
+            3. اس کے بعد ہر نئی اپڈیٹ میں یہی **SHA-256** برقرار رہے گا اور پرانی ایپ **ان انسٹال کیے بغیر** سیدھی **Update** ہو جائے گی!
           files: dist/Wasiyyat-Wirasat.apk
           prerelease: ${{ !startsWith(github.ref, 'refs/tags/v') }}
           make_latest: ${{ startsWith(github.ref, 'refs/tags/v') && 'true' || 'false' }}
