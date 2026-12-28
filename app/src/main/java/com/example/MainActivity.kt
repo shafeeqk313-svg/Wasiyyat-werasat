@@ -152,7 +152,7 @@ fun WirasatApp(
         AppScreen.HOME -> "" // ہوم اسکرین پر اوپر کوئی نام نہیں
         AppScreen.DEBTS_WINDOW -> if (isUrdu) "قرض" else "Debts"
         AppScreen.WILL_WINDOW -> if (isUrdu) "وصیت" else "Will (Wasiyyat)"
-        AppScreen.MIRATH_WINDOW -> if (isUrdu) "میراث" else "Inheritance (Mirath)"
+        AppScreen.MIRATH_WINDOW -> if (isUrdu) "تقسیم میراث" else "Inheritance Division"
         AppScreen.PDF_REPORT -> s.titlePdf
         AppScreen.SETTINGS -> s.titleSettings
     }

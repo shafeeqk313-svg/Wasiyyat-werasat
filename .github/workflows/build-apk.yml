@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build Wasiyyat & Wirasat APK
+    name: Build Wirasat & Wasiyyat APK
     runs-on: ubuntu-latest
 
     steps:
@@ -224,9 +224,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('وصیت و وراثت {0}', github.ref_name) || format('وصیت و وراثت v{0} — تازہ APK', steps.version.outputs.name) }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('وراثت و وصیت {0}', github.ref_name) || format('وراثت و وصیت v{0} — تازہ APK', steps.version.outputs.name) }}
           body: |
-            یہ **وصیت و وراثت** (Wasiyyat & Wirasat) کی مستقل قابلِ اپڈیٹ Android APK فائل ہے۔
+            یہ **وراثت و وصیت** (Wirasat & Wasiyyat) کی مستقل قابلِ اپڈیٹ Android APK فائل ہے۔
 
             - **ورژن:** `${{ steps.version.outputs.name }}` (versionCode: `${{ steps.version.outputs.code }}`)
             - **Package ID:** `com.aistudio.wirasat.kmpzrq`

@@ -325,7 +325,7 @@ data class AppStrings(
 
 val UrduAppStrings = AppStrings(
     language = AppLanguage.URDU,
-    appName = "وصیت و وراثت",
+    appName = "وراثت و وصیت",
     offlineBadge = "آف لائن",
     currencyLabel = "روپے",
     save = "محفوظ کریں",
@@ -543,21 +543,21 @@ val UrduAppStrings = AppStrings(
     lockNowButton = "ابھی ایپ لاک کریں",
     disableLockNeedsCheck = "پہلے نیا پاسورڈ سیٹ کریں یا فنگر پرنٹ فعال کریں۔",
 
-    lockScreenTitle = "وصیت و وراثت لاک ہے",
+    lockScreenTitle = "وراثت و وصیت لاک ہے",
     lockScreenSubtitle = "اپنے ذاتی اثاثے اور وصیت دیکھنے کے لیے تصدیق کریں",
     enterPasswordLabel = "پاسورڈ / پن درج کریں",
     unlockButton = "ان لاک کریں",
     useFingerprintButton = "فنگر پرنٹ سے کھولیں",
     wrongPasswordError = "پاسورڈ غلط ہے، دوبارہ کوشش کریں۔",
     biometricPromptTitle = "ایپ ان لاک کریں",
-    biometricPromptSubtitle = "وصیت و وراثت کھولنے کے لیے فنگر پرنٹ استعمال کریں",
+    biometricPromptSubtitle = "وراثت و وصیت کھولنے کے لیے فنگر پرنٹ استعمال کریں",
     biometricCancel = "منسوخ",
     lockFooterNote = "آپ کا ڈیٹا مکمل طور پر آف لائن اور محفوظ ہے"
 )
 
 val EnglishAppStrings = AppStrings(
     language = AppLanguage.ENGLISH,
-    appName = "Wasiyyat & Wirasat",
+    appName = "Wirasat & Wasiyyat",
     offlineBadge = "Offline",
     currencyLabel = "PKR",
     save = "Save",
@@ -775,14 +775,14 @@ val EnglishAppStrings = AppStrings(
     lockNowButton = "Lock App Now",
     disableLockNeedsCheck = "Please set a password or enable fingerprint first.",
 
-    lockScreenTitle = "Wasiyyat & Wirasat is Locked",
+    lockScreenTitle = "Wirasat & Wasiyyat is Locked",
     lockScreenSubtitle = "Verify your identity to view private estate records",
     enterPasswordLabel = "Enter Password / PIN",
     unlockButton = "Unlock",
     useFingerprintButton = "Unlock with Fingerprint",
     wrongPasswordError = "Incorrect password. Please try again.",
     biometricPromptTitle = "Unlock App",
-    biometricPromptSubtitle = "Use your fingerprint to open Wasiyyat & Wirasat",
+    biometricPromptSubtitle = "Use your fingerprint to open Wirasat & Wasiyyat",
     biometricCancel = "Cancel",
     lockFooterNote = "Your records remain 100% offline & private"
 )

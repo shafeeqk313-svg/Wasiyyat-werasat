@@ -282,7 +282,7 @@ class PdfGenerator(private val context: Context) {
                 textSize = 9f
                 typeface = urduTypeface
             }
-            val footerText = "صفحہ $pageNumber  •  وصیت و وراثت (مکمل آف لائن)"
+            val footerText = "صفحہ $pageNumber  •  وراثت و وصیت (مکمل آف لائن)"
             val layout = buildRtlLayout(footerText, footerPaint, contentWidth, Layout.Alignment.ALIGN_CENTER)
             page.canvas.save()
             page.canvas.translate(margin, pageHeight - 36f)
